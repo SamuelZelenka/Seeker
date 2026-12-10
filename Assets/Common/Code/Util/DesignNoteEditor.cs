@@ -18,7 +18,7 @@ public class DesignNoteEditor : EditorWindow
 	{
 		if (showIcons)
 		{
-			foreach (var note in FindObjectsOfType<DesignNote>())
+			foreach (var note in FindObjectsByType<DesignNote>(FindObjectsInactive.Exclude))
 			{
 				Vector3 screenPoint = Camera.current.WorldToScreenPoint(note.transform.position);
 
@@ -33,7 +33,7 @@ public class DesignNoteEditor : EditorWindow
 					Selection.activeObject = note;
 				}
 
-				GUI.Label(new Rect(descriptionPosition.x, descriptionPosition.y + DESCRIPTION_OFFSET, DESCRIPTION_SIZE, NOTE_SIZE), note.description);
+				GUI.Label(new Rect(descriptionPosition.x, descriptionPosition.y + DESCRIPTION_OFFSET, DESCRIPTION_SIZE, NOTE_SIZE), note.description + "\n" + note.Note);
 
 				Handles.EndGUI();
 			}

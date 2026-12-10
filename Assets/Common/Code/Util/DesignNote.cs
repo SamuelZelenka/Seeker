@@ -12,5 +12,7 @@ public class DesignNote : MonoBehaviour
 	[TextArea]
 	[SerializeField]
 	private string _note = "Add Design Notes here.";
+
+	public string Note => _note;
 }
 #endif

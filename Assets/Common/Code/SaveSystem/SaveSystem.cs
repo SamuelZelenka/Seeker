@@ -1,5 +1,5 @@
+#nullable enable
 using System.IO;
-using System.Text.Json;
 using UnityEngine;
 
 public static class SaveSystem
@@ -17,11 +17,14 @@ public static class SaveSystem
 
     public static T? LoadData<T>(string encryptionKey, string fileName)
     {
-        string data = GetSessionDataString(encryptionKey, fileName);
+        string? data = GetSessionDataString(encryptionKey, fileName);
+        if (string.IsNullOrEmpty(data))
+            return default;
+
         return JsonUtility.FromJson<T>(data);
 	}
 
-    public static string GetSessionDataString(string encryptionKey, string fileName)
+    public static string? GetSessionDataString(string encryptionKey, string fileName)
     {
         if (File.Exists(GetPath(fileName)))
         {

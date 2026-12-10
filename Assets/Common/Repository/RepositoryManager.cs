@@ -18,7 +18,7 @@ public class RepositoryManager : MonoBehaviour
 		{
 			if (_instance == null)
 			{
-				_instance = FindObjectOfType<RepositoryManager>();
+				_instance = FindAnyObjectByType<RepositoryManager>();
 				if (_instance == null)
 				{
 					GameObject singletonObject = new GameObject("RepositoryManager");
