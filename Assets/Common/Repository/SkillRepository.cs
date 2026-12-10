@@ -1,15 +1,10 @@
-using Sirenix.OdinInspector;
-using Sirenix.Serialization;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Repository/SkillRepository")]
-public class SkillRepository : SerializedScriptableObject
+public class SkillRepository : ScriptableObject
 {
-	[OdinSerialize]
-	[ShowInInspector]
-	private Dictionary<string, Skill> _skills;
+	[SerializeField]
+	SerializedDictionary<string, Skill> _skills = new SerializedDictionary<string, Skill>();
 
 	public Skill GetSkill(string id) => _skills[id];
 }

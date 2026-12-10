@@ -1,9 +1,8 @@
-﻿using Sirenix.OdinInspector;
-using System;
+﻿using System;
 using UnityEngine;
 
 [CreateAssetMenu(menuName = "Player/Player Data")]
-public class PlayerData : SerializedScriptableObject
+public class PlayerData : ScriptableObject
 {
 	public const string ENCRYPT_KEY = "SuperGoodEncryptionKey";
 
