@@ -82,6 +82,7 @@ public partial class PlayerController : MonoBehaviour
 	public T SetControllerState<T>() where T : ControllerState
 	{
 		currentControllerState = _controllerStates[typeof(T)];
+		_inputData.IsClimbing = typeof(T) == typeof(ClimbState);
 		currentControllerState.Start();
 		return currentControllerState as T;
 	}
@@ -96,6 +97,7 @@ public partial class PlayerController : MonoBehaviour
 		_inputData.HorizontalInput = Input.GetAxis("Horizontal");
 		_inputData.VerticalInput = Input.GetAxis("Vertical");
 		_inputData.JumpInput = Input.GetAxis("Jump");
+		_inputData.JumpPressed = Input.GetButtonDown("Jump");
 		_inputData.CrouchingInput = Input.GetAxis("Crouch");
 		_inputData.IsRunning = Input.GetKey(KeyCode.LeftShift);
 	}

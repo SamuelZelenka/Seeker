@@ -95,6 +95,12 @@ public class CharacterConfig : ScriptableObject
 
 	public float WalkSpeedMultiplier => _walkSpeedMultiplier;
 
+	[Header("Speed Limit")]
+	[SerializeField]
+	private float _maxGroundSpeed = 2.5f;
+
+	public float MaxGroundSpeed => _maxGroundSpeed;
+
 	[Header("Climbing")]
 
 	[SerializeField]
@@ -102,8 +108,48 @@ public class CharacterConfig : ScriptableObject
 
 	public float ClimbSpeedMultiplier => _climbSpeedMultiplier;
 
+	public float ClimbSpeed => _climbSpeedMultiplier;
+
+	[SerializeField]
+	private float _vaultDuration = 0.45f;
+
+	public float VaultDuration => _vaultDuration;
+
 	[SerializeField]
 	private AnimationCurve _vaultSpeed;
+
+	public float VaultProgress(float normalizedTime)
+	{
+		if (_vaultSpeed == null || _vaultSpeed.length == 0)
+			return Mathf.Clamp01(normalizedTime);
+
+		float traveled = IntegrateVaultSpeed(normalizedTime);
+		float total = IntegrateVaultSpeed(1f);
+		if (total <= 0.0001f)
+			return Mathf.Clamp01(normalizedTime);
+
+		return Mathf.Clamp01(traveled / total);
+	}
+
+	float IntegrateVaultSpeed(float normalizedTime)
+	{
+		normalizedTime = Mathf.Clamp01(normalizedTime);
+		if (normalizedTime <= 0f)
+			return 0f;
+
+		const int steps = 24;
+		float step = normalizedTime / steps;
+		float sum = 0f;
+		float previous = _vaultSpeed.Evaluate(0f);
+		for (int i = 1; i <= steps; i++)
+		{
+			float sample = _vaultSpeed.Evaluate(i * step);
+			sum += (previous + sample) * 0.5f * step;
+			previous = sample;
+		}
+
+		return sum;
+	}
 
 	[Range(0,180)]
 	[SerializeField]
@@ -113,6 +159,4 @@ public class CharacterConfig : ScriptableObject
 	[SerializeField]
 	private float _ledgeDetectionRange;
 	public float LedgeDetectionRange => _ledgeDetectionRange;
-
-	public float VaultSpeed(float t) => _vaultSpeed.Evaluate(t);
 }

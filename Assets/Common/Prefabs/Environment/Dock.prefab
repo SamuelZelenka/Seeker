@@ -962,7 +962,7 @@ GameObject:
   m_Component:
   - component: {fileID: 6071692586922268852}
   - component: {fileID: 1331059948079449479}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Ladder
   m_TagString: Climbable
   m_Icon: {fileID: 0}

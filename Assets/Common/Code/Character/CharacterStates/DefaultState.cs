@@ -58,6 +58,15 @@ public class DefaultState : ControllerState
 
 		playerController.velocity.x += normalizedHorizontalSpeed.x * Time.deltaTime;
 		playerController.velocity.z += normalizedHorizontalSpeed.y * Time.deltaTime;
+
+		Vector3 horizontal = new Vector3(playerController.velocity.x, 0f, playerController.velocity.z);
+		float maxSpeed = characterConfig.MaxGroundSpeed * moveSpeedMultiplier;
+		if (horizontal.sqrMagnitude > maxSpeed * maxSpeed)
+		{
+			horizontal = horizontal.normalized * maxSpeed;
+			playerController.velocity.x = horizontal.x;
+			playerController.velocity.z = horizontal.z;
+		}
 	}
 
 	//TODO: Move Bobbing Speed somewhere else
@@ -70,14 +79,15 @@ public class DefaultState : ControllerState
 
 	public override void Jump()
 	{
-		var allowJump = _lastGroundTime < Time.time + characterConfig.JumpGracePeriod;
+		bool allowJump = Time.time - _lastGroundTime <= characterConfig.JumpGracePeriod;
 
-		if (moveInfo.JumpInput > 0)
+		if (moveInfo.JumpPressed)
 		{
 			if (playerController.IsFacingLedge)
 			{
 				var vaultState = playerController.SetControllerState<VaultState>();
-				vaultState.Start(playerController.Ledge + Vector3.up * characterController.height * 0.5f);
+				Vector3 target = playerController.Ledge + Vector3.up * (characterController.height * 0.5f + 0.05f);
+				vaultState.Begin(target);
 				return;
 			}
 			if (allowJump)
@@ -131,7 +141,10 @@ public class DefaultState : ControllerState
 		moveInfo.CrouchT += dir * characterConfig.CrouchTime * Time.deltaTime;
 		moveInfo.CrouchT = Mathf.Clamp01(moveInfo.CrouchT);
 
-		var targetHeight = Mathf.Lerp(characterConfig.StandHeight, characterConfig.CrouchHeight, moveInfo.CrouchT);
+		float minHeight = characterController.radius * 2f;
+		float standHeight = Mathf.Max(characterConfig.StandHeight, minHeight);
+		float crouchHeight = Mathf.Max(characterConfig.CrouchHeight, minHeight);
+		var targetHeight = Mathf.Lerp(standHeight, crouchHeight, moveInfo.CrouchT);
 		characterController.height = targetHeight;
 	}
 

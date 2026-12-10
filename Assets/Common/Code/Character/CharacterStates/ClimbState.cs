@@ -16,54 +16,100 @@ public class ClimbState : ControllerState
 
 	public override float GetSpeedMultiplier(MoveInfo moveInfo, CharacterConfig CharConfig)
 	{
-		return CharConfig.ClimbSpeedMultiplier;
+		return CharConfig.ClimbSpeed;
 	}
 
 	public override void Move()
 	{
-		float hInput = moveInfo.HorizontalInput;
-		float vInput = moveInfo.VerticalInput;
+		Collider volume = playerController.CurrentClimbVolume;
+		if (volume == null || !TryGetClimbFrame(volume, out Vector3 origin, out Vector3 normal, out Vector3 across, out Vector3 up, out Vector2 halfSize))
+		{
+			playerController.LeaveClimb(false);
+			return;
+		}
 
-		Transform playerTrans = playerController.transform;
-		Vector3 inputDir = playerTrans.right * hInput;
+		playerController.SetClimbNormal(normal);
 
-		RaycastHit hit;
-		bool isGrounded = Physics.Raycast(playerTrans.position, -playerTrans.up, out hit, characterConfig.StandHeight * 0.55f);
+		float speed = characterConfig.ClimbSpeed;
+		Vector3 wish = across * moveInfo.HorizontalInput + up * moveInfo.VerticalInput;
+		if (wish.sqrMagnitude > 1f)
+			wish.Normalize();
 
-		if (isGrounded)
-			inputDir += playerTrans.forward * vInput;
+		Vector3 desired = playerController.transform.position + wish * speed * Time.deltaTime;
+		Vector3 offset = desired - origin;
+		float upDist = Vector3.Dot(offset, up);
+		float acrossDist = Vector3.Dot(offset, across);
 
-		playerController.velocity = Vector3.zero;
+		bool pastEnd = upDist > halfSize.y || upDist < -halfSize.y;
+		if (pastEnd)
+		{
+			float direction = Mathf.Sign(moveInfo.VerticalInput);
+			playerController.velocity = up * direction * speed;
+			playerController.LeaveClimb(false);
+			return;
+		}
 
-		var climbVelocity = (playerController.transform.forward.y + cameraController.transform.forward.y + 0.2f) * characterConfig.ClimbSpeedMultiplier;
-
-		playerController.velocity.y += climbVelocity * vInput;
-
-		var xSpeed = inputDir.x * characterConfig.ClimbSpeedMultiplier;
-		var zSpeed = inputDir.z * characterConfig.ClimbSpeedMultiplier;
-
-		playerController.velocity.x += xSpeed;
-		playerController.velocity.z += zSpeed;
+		acrossDist = Mathf.Clamp(acrossDist, -halfSize.x, halfSize.x);
+		Vector3 stuck = origin + up * upDist + across * acrossDist;
+		Vector3 delta = stuck - playerController.transform.position;
+		playerController.velocity = delta / Mathf.Max(Time.deltaTime, 0.0001f);
 	}
 
 	public override void Jump()
 	{
-		if (moveInfo.JumpInput == 0)
+		if (!moveInfo.JumpPressed)
 			return;
 
-		var playerForward = playerController.transform.forward;
-		var climbablePosition = playerController.CurrentClimbable.transform.position;
-		var climbableDir = playerController.transform.position - climbablePosition;
-		var dot = Vector3.Dot(playerForward, climbableDir);
-		var isFacingClimbable = dot < -0.3f;
+		moveInfo.JumpPressed = false;
+		playerController.velocity = playerController.ClimbNormal * characterConfig.JumpImpulse;
+		playerController.LeaveClimb(true);
+	}
 
-		if (isFacingClimbable)
+	private bool TryGetClimbFrame(Collider volume, out Vector3 origin, out Vector3 normal, out Vector3 across, out Vector3 up, out Vector2 halfSize)
+	{
+		origin = volume.bounds.center;
+		normal = Vector3.forward;
+		across = Vector3.right;
+		up = Vector3.up;
+		halfSize = Vector2.one;
+
+		BoxCollider box = volume as BoxCollider;
+		if (box == null)
+			return false;
+
+		Transform ladder = box.transform;
+		Vector3 scale = new Vector3(Mathf.Abs(ladder.lossyScale.x), Mathf.Abs(ladder.lossyScale.y), Mathf.Abs(ladder.lossyScale.z));
+		Vector3 size = Vector3.Scale(box.size, scale);
+		Vector3[] axes = { ladder.right, ladder.up, ladder.forward };
+		float[] lengths = { size.x, size.y, size.z };
+
+		int thin = 0;
+		for (int i = 1; i < 3; i++)
 		{
-			playerController.velocity += -playerController.transform.forward * characterConfig.JumpImpulse;
+			if (lengths[i] < lengths[thin])
+				thin = i;
 		}
-		else
-		{
-			playerController.velocity += playerController.transform.forward * characterConfig.JumpImpulse;
-		}
+
+		origin = ladder.TransformPoint(box.center);
+		normal = axes[thin];
+		if (Vector3.Dot(playerController.transform.position - origin, normal) < 0f)
+			normal = -normal;
+		normal.Normalize();
+
+		int otherA = (thin + 1) % 3;
+		int otherB = (thin + 2) % 3;
+		Vector3 axisA = axes[otherA].normalized;
+		Vector3 axisB = axes[otherB].normalized;
+		bool aIsUp = Mathf.Abs(Vector3.Dot(axisA, Vector3.up)) >= Mathf.Abs(Vector3.Dot(axisB, Vector3.up));
+		Vector3 upAxis = aIsUp ? axisA : axisB;
+		float upLength = aIsUp ? lengths[otherA] : lengths[otherB];
+		float acrossLength = aIsUp ? lengths[otherB] : lengths[otherA];
+		if (Vector3.Dot(upAxis, Vector3.up) < 0f)
+			upAxis = -upAxis;
+
+		across = Vector3.Cross(normal, upAxis).normalized;
+		up = Vector3.Cross(across, normal).normalized;
+		halfSize = new Vector2(acrossLength * 0.5f, upLength * 0.5f);
+		return across.sqrMagnitude > 0.5f && up.sqrMagnitude > 0.5f;
 	}
 }

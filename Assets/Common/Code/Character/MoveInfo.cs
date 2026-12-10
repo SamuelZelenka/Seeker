@@ -8,6 +8,7 @@ public class MoveInfo : ScriptableObject
 	public float HorizontalInput;
 	public float VerticalInput;
 	public float JumpInput;
+	public bool JumpPressed;
 	public float CrouchingInput;
 
 	// States
