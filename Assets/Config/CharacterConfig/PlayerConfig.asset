@@ -30,7 +30,6 @@ MonoBehaviour:
   _walkSpeedMultiplier: 1
   _climbSpeedMultiplier: 2
   _maxGroundSpeed: 2.5
-  _vaultDuration: 0.45
   _vaultSpeed:
     serializedVersion: 2
     m_Curve:
@@ -109,5 +108,41 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
+  _vaultMinSpeed: 0.8
+  _vaultMaxSpeed: 1.6
+  _vaultCameraLift: 0.04
+  _vaultCameraPush: 0.025
+  _vaultCameraPitch: 3.5
+  _vaultCameraSmooth: 0.18
   _LedgeDetectionAngle: 60
   _ledgeDetectionRange: 1.2
+  _bobSneakAmplitude: 0.003
+  _bobWalkAmplitude: 0.006
+  _bobRunAmplitude: 0.011
+  _bobSneakStride: 1.8
+  _bobWalkStride: 2.6
+  _bobRunStride: 3.4
+  _bobSideways: 0.4
+  _bobSneakRoll: 0.6
+  _bobWalkRoll: 1.2
+  _bobRunRoll: 2
+  _bobClimbAmplitude: 0.006
+  _bobJumpLift: 0.025
+  _bobJumpPitch: 1.1
+  _bobFallDrop: 0.055
+  _bobFallPitch: 3.2
+  _bobFallSmoothTime: 0.18
+  _bobLandPunch: 0.0032
+  _bobLandRecovery: 0.18
+  _bobTurnYaw: 0.014
+  _bobTurnYawLimit: 4.5
+  _bobTurnRoll: 0.01
+  _bobTurnRollLimit: 3.5
+  _bobTurnSmoothTime: 0.09
+  _bobStopSpeedDrop: 1.8
+  _bobStopDistance: 0.016
+  _bobStopDistanceLimit: 0.075
+  _bobStopPitch: 42
+  _bobStopReturnTime: 0.22
+  _bobAccelPitch: 0.008
+  _bobAccelLimit: 1.2

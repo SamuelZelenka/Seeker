@@ -37,6 +37,8 @@ public partial class PlayerController : MonoBehaviour
 	[SerializeField]
 	private CharacterConfig _characterConfig;
 
+	public CharacterConfig Config => _characterConfig;
+
 	private GameObject _currentClimbable;
 	private CharacterController _characterController;
 
@@ -76,7 +78,6 @@ public partial class PlayerController : MonoBehaviour
 		UpdateInputs();
 		currentControllerState.EarlyUpdate();
 		currentControllerState.Update();
-		UpdateLedgeDetection();
 		currentControllerState.LateUpdate();
 	}
 	public T SetControllerState<T>() where T : ControllerState

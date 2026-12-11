@@ -33,10 +33,6 @@ public class DefaultState : ControllerState
 		var verticalMultiplier = vInput >= 0 ? characterConfig.ForwardMultiplier : characterConfig.BackwardMultiplier;
 		inputDir += playerTrans.forward * vInput * verticalMultiplier;
 
-		//TODO: Move Bobbing Speed somewhere else
-		CameraBobbing(inputDir);
-		//TODO: Move Bobbing Speed somewhere else
-
 		var controllerState = playerController.currentControllerState;
 		var moveSpeedMultiplier = controllerState.GetSpeedMultiplier(moveInfo, characterConfig);
 
@@ -69,14 +65,6 @@ public class DefaultState : ControllerState
 		}
 	}
 
-	//TODO: Move Bobbing Speed somewhere else
-	private void CameraBobbing(Vector3 inputDir)
-	{
-		float bobSpeed = inputDir.magnitude > 0.01f ? 1 : 0;
-		bobSpeed = moveInfo.IsRunning ? 1.4f : bobSpeed;
-		cameraController.SetBobbingSpeed(bobSpeed);
-	}
-
 	public override void Jump()
 	{
 		bool allowJump = Time.time - _lastGroundTime <= characterConfig.JumpGracePeriod;
@@ -92,7 +80,9 @@ public class DefaultState : ControllerState
 			}
 			if (allowJump)
 			{
-				_lastGroundTime = Mathf.Infinity;
+				// NegativeInfinity consumes the coyote window. Positive infinity would
+				// still pass the grace check, because Time.time minus infinity is negative.
+				_lastGroundTime = float.NegativeInfinity;
 				playerController.velocity.y = characterConfig.JumpImpulse;
 			}
 		}
@@ -107,7 +97,10 @@ public class DefaultState : ControllerState
 
 	private void UpdateGravity()
 	{
-		var enableGravity = !characterController.isGrounded && !moveInfo.IsClimbing;
+		// A jump step is shorter than the skin width, so isGrounded can stay true.
+		// Gravity still has to pull that impulse back down.
+		bool rising = playerController.velocity.y > 0f;
+		var enableGravity = (!characterController.isGrounded || rising) && !moveInfo.IsClimbing;
 		if (enableGravity)
 		{
 			if (characterController.velocity.y > 0)
@@ -165,10 +158,8 @@ public class DefaultState : ControllerState
 	protected override void MoveCharacter()
 	{
 		base.MoveCharacter();
-		if (characterController.isGrounded)
-		{
-			playerController.velocity.y = 0;
-		}
+		if (characterController.isGrounded && playerController.velocity.y <= 0f)
+			playerController.velocity.y = 0f;
 	}
 
 	private void Crouch()

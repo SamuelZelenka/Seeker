@@ -1015,7 +1015,7 @@ MonoBehaviour:
   OnSkillChanged: {fileID: 11400000, guid: 1a57b54d656704449ba08cddc268052a, type: 2}
   OnSkillUsed: {fileID: 11400000, guid: a7fe2054a7adddf47b84015a8c8ae686, type: 2}
   _cameraController: {fileID: 1048940056721392373}
-  _inputData: {fileID: 11400000, guid: d94e96f9c20be86479ff0bbde0ce5bd9, type: 2}
+  _inputData: {fileID: 11400000, guid: 3682b3844d4df2f479211c5461bd191a, type: 2}
   _playerData: {fileID: 11400000, guid: fc9d8ea0bea2b6e46a5a3d449ef325c8, type: 2}
   _characterConfig: {fileID: 11400000, guid: f0d05b7ce05e11d4497f58802e620e7b, type: 2}
   IsFacingLedge: 0
